@@ -24,7 +24,8 @@ class NoticeCell extends Component {
         } else {
             path = '/notice/' + id
         }
-        history.push(baseNavUrl(path))
+        // Lets BackLink know the list is behind this page
+        history.push(baseNavUrl(path), { fromList: true })
     }
 
     bookmarkNotice = () => {
