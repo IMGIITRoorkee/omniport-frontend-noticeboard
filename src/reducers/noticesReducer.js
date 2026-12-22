@@ -18,8 +18,22 @@ const initialState = {
     isUploading: false,
     isFetchingNotice: true,
     noticeExists: false,
-    page: 1
+    page: 1,
+    shownListKey: null
 }
+
+// Identifies which list (page + filters) the notices on screen belong to
+const listKey = state => JSON.stringify([
+    String(state.page || 1),
+    state.searchKeyword,
+    state.sortMode,
+    state.showImp,
+    state.expired,
+    state.narrowBookmark,
+    state.mainCategorySlug,
+    state.bannerId,
+    state.dateRange
+])
 
 const noticesReducer = (state = initialState, action) => {
     switch (action.type) {
@@ -39,17 +53,25 @@ const noticesReducer = (state = initialState, action) => {
                 notices: action.payload.notices,
                 importantUnreadCount: action.payload.importantUnreadCount
             }
+            newState.shownListKey = listKey(newState)
 
             return newState
 
         case 'FETCH_NOTICES_REQUEST':
-            return {
+            let requested = {
                 ...state,
-                isFetchingNotices: true,
-                notices: [],
                 page: action.payload.page,
                 searchKeyword: action.payload.searchKeyword,
                 sortMode: action.payload.sortMode || default_sort_mode
+            }
+            // Same list already on screen (e.g. Back from a notice): keep it while it refreshes
+            if (state.notices.length && listKey(requested) === state.shownListKey) {
+                return requested
+            }
+            return {
+                ...requested,
+                isFetchingNotices: true,
+                notices: []
             }
 
         case 'FETCH_NOTICES_FAILURE':
