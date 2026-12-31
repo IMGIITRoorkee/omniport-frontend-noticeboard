@@ -9,6 +9,9 @@ import {
 import { toast } from 'react-semantic-toasts'
 import { no_of_notices, default_sort_mode } from '../const'
 
+// Only the newest list request may update the screen
+let latestRequest = 0
+
 function requestNotices(page, searchKeyword, sortMode) {
     return {
         type: 'FETCH_NOTICES_REQUEST',
@@ -66,6 +69,7 @@ export const getNotices = () => (dispatch, getState) => {
     const showImp = getState().notices.showImp
     const sortMode = getState().notices.sortMode || default_sort_mode
 
+    const requestId = ++latestRequest
     dispatch(requestNotices(page, searchKeyword, sortMode))
     let url
     if (expired) {
@@ -92,7 +96,8 @@ export const getNotices = () => (dispatch, getState) => {
 
     return fetch(url)
         .then(response => response.json())
-        .then(json =>
+        .then(json => {
+            if (requestId !== latestRequest) return
             dispatch(
                 receiveNotices(
                     json,
@@ -106,8 +111,9 @@ export const getNotices = () => (dispatch, getState) => {
                     sortMode
                 )
             )
-        )
+        })
         .catch(err => {
+            if (requestId !== latestRequest) return
             dispatch({
                 type: 'FETCH_NOTICES_FAILURE'
             })
