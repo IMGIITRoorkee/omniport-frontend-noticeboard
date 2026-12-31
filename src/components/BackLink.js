@@ -25,16 +25,13 @@ class BackLink extends Component {
     }
 
     handleOnClick = () => {
-        const { history } = this.props
-        history.goBack()
-        // let url = baseNavUrl('/')
-        // if(document.referrer!="") {
-        //     history.goBack()
-        // } 
-        // else {
-        //     let url = baseNavUrl('/')
-        //     history.push(url)
-        // }
+        const { history, location } = this.props
+        // Opened from a link: nothing of ours to go back to
+        if (location.state && location.state.fromList) {
+            history.goBack()
+        } else {
+            history.push(baseNavUrl('/'))
+        }
     }
 
     render() {
